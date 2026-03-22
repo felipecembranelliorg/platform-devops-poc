@@ -1,0 +1,38 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Environment files
+.env
+.env.*
+
+# .NET build artifacts
+bin/
+obj/
+
+# Test results
+TestResults/
+*.trx
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+
+# Azure / IaC state and local files
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# Node (if used for tooling)
+node_modules/

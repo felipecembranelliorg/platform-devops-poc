@@ -1,0 +1,100 @@
+name: aks-deploy
+
+on:
+  workflow_call:
+    inputs:
+      environment_name:
+        required: true
+        type: string
+      aks_cluster_name:
+        required: true
+        type: string
+      aks_resource_group:
+        required: true
+        type: string
+      aks_namespace:
+        required: true
+        type: string
+      docker_image_name:
+        required: true
+        type: string
+      kubernetes_manifest_path:
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Get AKS credentials
+        run: |
+          az aks get-credentials \
+            --resource-group ${{ inputs.aks_resource_group }} \
+            --name ${{ inputs.aks_cluster_name }} \
+            --overwrite-existing
+
+      - name: Replace image tag in manifest
+        run: |
+          sed -i "s|__IMAGE__|${{ secrets.ACR_LOGIN_SERVER }}/${{ inputs.docker_image_name }}:${GITHUB_SHA}|g" ${{ inputs.kubernetes_manifest_path }}
+
+      - name: Create namespace if missing
+        run: |
+          kubectl get namespace ${{ inputs.aks_namespace }} || kubectl create namespace ${{ inputs.aks_namespace }}
+
+      - name: Deploy to AKS
+        run: |
+          kubectl apply -n ${{ inputs.aks_namespace }} -f ${{ inputs.kubernetes_manifest_path }}
+
+      - name: Verify rollout
+        run: |
+          kubectl rollout status deployment/myapp-api -n ${{ inputs.aks_namespace }} --timeout=180s
+
+Example Kubernetes manifest:
+
+
+
+k8s/deployment.yaml
+
+
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: myapp-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: myapp-api
+  template:
+    metadata:
+      labels:
+        app: myapp-api
+    spec:
+      containers:
+        - name: myapp-api
+          image: __IMAGE__
+          ports:
+            - containerPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: myapp-api
+spec:
+  selector:
+    app: myapp-api
+  ports:
+    - port: 80
+      targetPort: 8080
