@@ -27,74 +27,32 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Azure login
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Get AKS credentials
+      - name: Fake checkout
         run: |
-          az aks get-credentials \
-            --resource-group ${{ inputs.aks_resource_group }} \
-            --name ${{ inputs.aks_cluster_name }} \
-            --overwrite-existing
+          echo "[SIMULATION] actions/checkout@v4"
+          echo "[SIMULATION] Repository checkout completed"
 
-      - name: Replace image tag in manifest
+      - name: Fake Azure login
         run: |
-          sed -i "s|__IMAGE__|${{ secrets.ACR_LOGIN_SERVER }}/${{ inputs.docker_image_name }}:${GITHUB_SHA}|g" ${{ inputs.kubernetes_manifest_path }}
+          echo "[SIMULATION] azure/login@v2 with OIDC"
+          echo "[SIMULATION] client-id, tenant-id and subscription-id would be used from secrets"
 
-      - name: Create namespace if missing
+      - name: Fake get AKS credentials
         run: |
-          kubectl get namespace ${{ inputs.aks_namespace }} || kubectl create namespace ${{ inputs.aks_namespace }}
+          echo "[SIMULATION] az aks get-credentials --resource-group ${{ inputs.aks_resource_group }} --name ${{ inputs.aks_cluster_name }} --overwrite-existing"
 
-      - name: Deploy to AKS
+      - name: Fake replace image tag in manifest
         run: |
-          kubectl apply -n ${{ inputs.aks_namespace }} -f ${{ inputs.kubernetes_manifest_path }}
+          echo "[SIMULATION] sed -i 's|__IMAGE__|<ACR_LOGIN_SERVER>/${{ inputs.docker_image_name }}:${GITHUB_SHA}|g' ${{ inputs.kubernetes_manifest_path }}"
 
-      - name: Verify rollout
+      - name: Fake create namespace if missing
         run: |
-          kubectl rollout status deployment/myapp-api -n ${{ inputs.aks_namespace }} --timeout=180s
+          echo "[SIMULATION] kubectl get namespace ${{ inputs.aks_namespace }} || kubectl create namespace ${{ inputs.aks_namespace }}"
 
-Example Kubernetes manifest:
+      - name: Fake deploy to AKS
+        run: |
+          echo "[SIMULATION] kubectl apply -n ${{ inputs.aks_namespace }} -f ${{ inputs.kubernetes_manifest_path }}"
 
-
-
-k8s/deployment.yaml
-
-
-
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: myapp-api
-spec:
-  replicas: 2
-  selector:
-    matchLabels:
-      app: myapp-api
-  template:
-    metadata:
-      labels:
-        app: myapp-api
-    spec:
-      containers:
-        - name: myapp-api
-          image: __IMAGE__
-          ports:
-            - containerPort: 8080
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: myapp-api
-spec:
-  selector:
-    app: myapp-api
-  ports:
-    - port: 80
-      targetPort: 8080
+      - name: Fake verify rollout
+        run: |
+          echo "[SIMULATION] kubectl rollout status deployment/myapp-api -n ${{ inputs.aks_namespace }} --timeout=180s"

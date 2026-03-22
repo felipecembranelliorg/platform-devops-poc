@@ -29,42 +29,44 @@ jobs:
       image_tag: ${{ steps.meta.outputs.image_tag }}
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Fake checkout
+        run: |
+          echo "[SIMULATION] actions/checkout@v4"
+          echo "[SIMULATION] Repository checkout completed"
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: ${{ inputs.dotnet_version }}
+      - name: Fake setup .NET
+        run: |
+          echo "[SIMULATION] actions/setup-dotnet@v4"
+          echo "[SIMULATION] dotnet-version: ${{ inputs.dotnet_version }}"
 
-      - name: Restore
-        run: dotnet restore ${{ inputs.solution_path }}
+      - name: Fake restore
+        run: echo "[SIMULATION] dotnet restore ${{ inputs.solution_path }}"
 
-      - name: Build
-        run: dotnet build ${{ inputs.solution_path }} --configuration ${{ inputs.build_configuration }} --no-restore
+      - name: Fake build
+        run: echo "[SIMULATION] dotnet build ${{ inputs.solution_path }} --configuration ${{ inputs.build_configuration }} --no-restore"
 
-      - name: Test
+      - name: Fake test
         if: ${{ inputs.run_tests }}
-        run: dotnet test ${{ inputs.solution_path }} --configuration ${{ inputs.build_configuration }} --no-build --collect:"XPlat Code Coverage"
+        run: echo "[SIMULATION] dotnet test ${{ inputs.solution_path }} --configuration ${{ inputs.build_configuration }} --no-build --collect:\"XPlat Code Coverage\""
 
       - name: Set image tag
         id: meta
-        run: echo "image_tag=${GITHUB_SHA}" >> $GITHUB_OUTPUT
-
-      - name: Login to ACR
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Login to Azure Container Registry
-        run: az acr login --name ${{ secrets.ACR_NAME }}
-
-      - name: Build Docker image
         run: |
-          docker build -t ${{ secrets.ACR_LOGIN_SERVER }}/${{ inputs.docker_image_name }}:${GITHUB_SHA} .
+          echo "[SIMULATION] image_tag will be set to ${GITHUB_SHA}"
+          echo "image_tag=${GITHUB_SHA}" >> $GITHUB_OUTPUT
 
-      - name: Push Docker image
+      - name: Fake login to Azure
         run: |
-          docker push ${{ secrets.ACR_LOGIN_SERVER }}/${{ inputs.docker_image_name }}:${GITHUB_SHA}
+          echo "[SIMULATION] azure/login@v2 with OIDC"
+          echo "[SIMULATION] client-id, tenant-id and subscription-id would be used from secrets"
+
+      - name: Fake login to Azure Container Registry
+        run: echo "[SIMULATION] az acr login --name <ACR_NAME>"
+
+      - name: Fake build Docker image
+        run: |
+          echo "[SIMULATION] docker build -t <ACR_LOGIN_SERVER>/${{ inputs.docker_image_name }}:${GITHUB_SHA} ."
+
+      - name: Fake push Docker image
+        run: |
+          echo "[SIMULATION] docker push <ACR_LOGIN_SERVER>/${{ inputs.docker_image_name }}:${GITHUB_SHA}"
