@@ -42,31 +42,4 @@ jobs:
       - name: Fake restore
         run: echo "[SIMULATION] dotnet restore ${{ inputs.solution_path }}"
 
-      - name: Fake build
-        run: echo "[SIMULATION] dotnet build ${{ inputs.solution_path }} --configuration ${{ inputs.build_configuration }} --no-restore"
-
-      - name: Fake test
-        if: ${{ inputs.run_tests }}
-        run: echo "[SIMULATION] dotnet test ${{ inputs.solution_path }} --configuration ${{ inputs.build_configuration }} --no-build --collect:\"XPlat Code Coverage\""
-
-      - name: Set image tag
-        id: meta
-        run: |
-          echo "[SIMULATION] image_tag will be set to ${GITHUB_SHA}"
-          echo "image_tag=${GITHUB_SHA}" >> $GITHUB_OUTPUT
-
-      - name: Fake login to Azure
-        run: |
-          echo "[SIMULATION] azure/login@v2 with OIDC"
-          echo "[SIMULATION] client-id, tenant-id and subscription-id would be used from secrets"
-
-      - name: Fake login to Azure Container Registry
-        run: echo "[SIMULATION] az acr login --name <ACR_NAME>"
-
-      - name: Fake build Docker image
-        run: |
-          echo "[SIMULATION] docker build -t <ACR_LOGIN_SERVER>/${{ inputs.docker_image_name }}:${GITHUB_SHA} ."
-
-      - name: Fake push Docker image
-        run: |
-          echo "[SIMULATION] docker push <ACR_LOGIN_SERVER>/${{ inputs.docker_image_name }}:${GITHUB_SHA}"
+  
