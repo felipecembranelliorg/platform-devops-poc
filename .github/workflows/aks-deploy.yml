@@ -49,7 +49,7 @@ jobs:
         run: |
           echo "[SIMULATION] kubectl get namespace ${{ inputs.aks_namespace }} || kubectl create namespace ${{ inputs.aks_namespace }}"
 
-      - name: Fake deploy to AKS # fixed
+      - name: Fake deploy to AKS # fixed 2
         run: |
           echo "[SIMULATION] kubectl apply -n ${{ inputs.aks_namespace }} -f ${{ inputs.kubernetes_manifest_path }}"
 
