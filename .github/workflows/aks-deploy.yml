@@ -37,22 +37,4 @@ jobs:
           echo "[SIMULATION] azure/login@v2 with OIDC"
           echo "[SIMULATION] client-id, tenant-id and subscription-id would be used from secrets"
 
-      - name: Fake get AKS credentials
-        run: |
-          echo "[SIMULATION] az aks get-credentials --resource-group ${{ inputs.aks_resource_group }} --name ${{ inputs.aks_cluster_name }} --overwrite-existing"
-
-      - name: Fake replace image tag in manifest
-        run: |
-          echo "[SIMULATION] sed -i 's|__IMAGE__|<ACR_LOGIN_SERVER>/${{ inputs.docker_image_name }}:${GITHUB_SHA}|g' ${{ inputs.kubernetes_manifest_path }}"
-
-      - name: Fake create namespace if missing
-        run: |
-          echo "[SIMULATION] kubectl get namespace ${{ inputs.aks_namespace }} || kubectl create namespace ${{ inputs.aks_namespace }}"
-
-      - name: Fake deploy to AKS # fixed 2
-        run: |
-          echo "[SIMULATION] kubectl apply -n ${{ inputs.aks_namespace }} -f ${{ inputs.kubernetes_manifest_path }}"
-
-      - name: Fake verify rollout
-        run: |
-          echo "[SIMULATION] kubectl rollout status deployment/myapp-api -n ${{ inputs.aks_namespace }} --timeout=180s"
+     
